@@ -39,7 +39,8 @@ Ideally, we need a full-stack architecture. There should be a service to deal wi
 Given the time limitation, we'll use a frontend only solution to solve this problem for now.
 
 High-level architecture
-![image](https://github.com/user-attachments/assets/fc014edf-2e6a-4316-bb1d-03804b49e655)
+![image](https://github.com/user-attachments/assets/686a4be8-83d1-4908-974a-ce12bd2d4fa4)
+
 
 ## Controller
 
@@ -47,11 +48,13 @@ The Controller should send requests, check for updates from the local storage, p
 
 It could be put into a hook.
 
-## Local cache
+## Data store
 
-To achieve better performance, we can leverage a local storage-based cache. We should take care of a few things:
+We should deal with the downloaded data and put them into a store. The data store will be the source of the truth for the list view and the time line view.
+
+~To achieve better performance, we can leverage a local storage-based cache. We should take care of a few things:
 * How can stale data be detected? We need to double-check the response. If we cannot tell the version of the server response at the very beginning, we may not use a local storage-based cache.
-* Even with local storage, the huge data may still block the UI update. So, we have to save the data in chunks and use a scheduler (requestIdleCallback or similar) to read it piece by piece.
+* Even with local storage, the huge data may still block the UI update. So, we have to save the data in chunks and use a scheduler (requestIdleCallback or similar) to read it piece by piece.~
 
 ## LogList
 
