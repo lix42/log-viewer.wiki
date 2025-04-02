@@ -86,3 +86,26 @@ However, there are two reasons that we should not use the raw strings in the glo
 Unfortunately, there is no ID for each log entry in the response. If we can control the source, we should definitely add the ID. 
 
 For now, we could use `${etag}-${index}` as the ID
+
+## First rendering
+
+There are a few processes on the critical rendering path. Aside from the standard ones (e.g., loading JS), there is a data flow along this path.
+![image](https://github.com/user-attachments/assets/d9d4d698-c8b5-4e4a-bde0-b8a1950c532f)
+To optimize the initial rendering, we must run these steps concurrently and execute the later steps as early as possible.
+
+We can leverage streaming responses to read the data even before data fetching is completed. Is there anything else we can do?
+
+In modern React, calling `setData` doesn’t necessarily trigger rendering immediately, especially if the state change originates from a low-priority task, such as data fetching. In our case, since we'll continue reading the stream and updating the state, React may not initiate rendering right away.
+
+To avoid this, we can wait a brief moment after setting the data so that React can render the existing parts.
+
+Similarly, we might encounter the same issue when parsing the downloaded data. In this scenario, after the first chunk of data is parsed, we can utilize `requestIdleCallback` (or a polyfill) to parse the subsequent data.
+
+These changes will optimize the initial rendering, but they may introduce two additional issues:
+* It could lead to more UI updates after the first rendering.
+* It may delay the final completion time.
+
+For the first issue, we can use React transitions (useDeferredValue) to reduce re-renders, which may cancel a pending rendering when a new state update is ready.
+
+Regarding the second issue, it may actually affect updates on the timeline component. Therefore, we should consider a smarter approach to delay decoding. We might need more experience to enhance the user experience.
+
