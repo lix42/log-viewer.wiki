@@ -74,6 +74,12 @@ The list view shows the string as the item content. This implies that the ListIt
 However, there are two reasons that we should not use the raw strings in the global data store:
 * Looking closer at the example UI, the string rendered in the list is not the raw string. It converts the property `_time` to `time`, and its value is an ISO string, not a number. So it means the `ListItem` component should not render the raw string directly. (Although we'll still have the performance benefit from lazy parsing JSON string)
 * More importantly, the `TimeLine` component needs the `time` property of every log. So to render the `TimeLine`, we need to parse all the logs, even if they are not in the current viewpoint.
-* If we want to add searching/filtering ability, we also need use the object list option.
+* If we want to add a searching/filtering ability, we also need to use the object list option.
 
-*To be noted, if we have the backed service described before, then string list in the global store may have the performance benefit since the lazy parsing.*
+*To be noted, if we have the backed service described before, then the string list in the global store may have the performance benefit since the lazy parsing.*
+
+## Log ID
+
+Unfortunately, there is no ID for each log entry in the response. If we can control the source, we should definitely add the ID. 
+
+For now, we could use `${etag}-${index}` as the ID
