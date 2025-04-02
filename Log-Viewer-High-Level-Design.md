@@ -31,19 +31,26 @@
 
 # Architecture
 
+Ideally, we need a full-stack architecture. There should be a service to deal with the raw data. The backend service should do the following:
+* Read the whole log, cache the result, and provide pagination API.
+* Parse the data and organize the logs in buckets by time, so we can render the timeline without dealing with the whole data at the front end.
+* Index the data and prepare it for searching and filtering.
+
+Given the time limitation, we'll use a frontend only solution to solve this problem for now.
+
 High-level architecture
 ![image](https://github.com/user-attachments/assets/fc014edf-2e6a-4316-bb1d-03804b49e655)
 
 ## Controller
 
-The Controller should send out requests, check if there is an update from the local storage, parse the data from the streaming response or the local storage data, and feed/update the data to the UI layer.
+The Controller should send requests, check for updates from the local storage, parse the data from the streaming response or the local storage, and feed/update the data to the UI layer.
 
 It could be put into a hook.
 
 ## Local cache
 
 To achieve better performance, we can leverage a local storage-based cache. We should take care of a few things:
-* How can stale data be detected? We need to double-check the response. If we cannot tell the version of the server response at the very beginning of the response, we may not use a local storage-based cache.
+* How can stale data be detected? We need to double-check the response. If we cannot tell the version of the server response at the very beginning, we may not use a local storage-based cache.
 * Even with local storage, the huge data may still block the UI update. So, we have to save the data in chunks and use a scheduler (requestIdleCallback or similar) to read it piece by piece.
 
 ## LogList
@@ -54,6 +61,19 @@ Given the huge amount of data, we definitely need a visualization list. However,
 
 There should be a controller to decide the range, both the time and the count, based on the coming data.
 
-We also need a UI viewer to render the chart. To keep it simple, we may keep using the HTML elements to render it.
+We also need a UI viewer to render the chart. To keep it simple, we can use HTML elements to render it.
 
 Must consider A11Y and responsive design.
+
+# Data model
+
+## Sting list vs Object list
+
+The list view shows the string as the item content. This implies that the ListItem component can take the raw string as a prop and render it. This approach has a little performance benefit because we'll move JSON parsing into the ListItem component. If we use a virtualization list, we may not need to render the whole list but just a part of it. So, the items out of the screen need not parse the string.
+
+However, there are two reasons that we should not use the raw strings in the global data store:
+* Looking closer at the example UI, the string rendered in the list is not the raw string. It converts the property `_time` to `time`, and its value is an ISO string, not a number. So it means the `ListItem` component should not render the raw string directly. (Although we'll still have the performance benefit from lazy parsing JSON string)
+* More importantly, the `TimeLine` component needs the `time` property of every log. So to render the `TimeLine`, we need to parse all the logs, even if they are not in the current viewpoint.
+* If we want to add searching/filtering ability, we also need use the object list option.
+
+*To be noted, if we have the backed service described before, then string list in the global store may have the performance benefit since the lazy parsing.*
